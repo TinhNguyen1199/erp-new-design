@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Incoming &amp; QC — Phân tích &amp; Luồng | IPS ERP</title>
+<style>
+  :root{--primary:#405189;--green:#0ab39c;--blue:#299cdb;--amber:#f7b84b;--red:#f06548;--purple:#6559cc;
+    --bg:#f3f3f9;--ink:#212529;--muted:#878a99;--border:#e9ebec;--radius:.6rem;
+    --font:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;}
+  *{box-sizing:border-box} html,body{margin:0;padding:0}
+  body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.55}
+  .wrap{max-width:1080px;margin:0 auto;padding:1.5rem 1.3rem 4rem}
+  .top{background:linear-gradient(100deg,#405189,#4a5c9c);color:#fff;border-radius:.8rem;padding:1.4rem 1.6rem;margin-bottom:1.4rem;box-shadow:0 6px 24px rgba(64,81,137,.25)}
+  .top h1{margin:0;font-size:1.5rem} .top p{margin:.4rem 0 0;color:#cfd6ee;font-size:.92rem}
+  .top .tag{display:inline-block;margin-top:.7rem;background:rgba(255,255,255,.16);padding:.2rem .6rem;border-radius:20px;font-size:.72rem;font-weight:600}
+  h2{font-size:1.12rem;margin:1.8rem 0 .7rem;display:flex;align-items:center;gap:.5rem}
+  h2 .n{width:26px;height:26px;border-radius:7px;background:var(--primary);color:#fff;display:inline-grid;place-items:center;font-size:.82rem;font-weight:700}
+  .card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.2rem;box-shadow:0 1px 2px rgba(56,65,74,.08)}
+  p.lead{color:#4a5160}
+  .badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.72rem;font-weight:700;padding:.18rem .55rem;border-radius:20px}
+  .b-grey{background:#eef0f3;color:#74808f}.b-amber{background:#fdf3e0;color:#cf9430}.b-blue{background:#dff0fb;color:#2589c2}
+  .b-green{background:#d9f4ef;color:#0a9c89}.b-red{background:#fde4df;color:#d8513c}.b-purple{background:#e6e3f7;color:#5346b8}
+
+  .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:.5rem}
+  .fstep{flex:1;min-width:112px;background:#fff;border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:.55rem;padding:.55rem .65rem}
+  .fstep .s{font-size:.64rem;color:var(--muted);font-weight:700;text-transform:uppercase}
+  .fstep .t{font-weight:700;font-size:.82rem;margin-top:.15rem}
+  .fstep .d{font-size:.72rem;color:#6b7280;margin-top:.2rem}
+  .fstep.s0{border-left-color:var(--amber)}.fstep.s1{border-left-color:var(--blue)}.fstep.s2{border-left-color:var(--purple)}
+  .fstep.ok{border-left-color:var(--green)}.fstep.bad{border-left-color:var(--red)}
+  .arrow{align-self:center;color:#b6bcc7;font-weight:700;font-size:1.05rem}
+  .split{display:flex;gap:.6rem;margin-top:.7rem;flex-wrap:wrap}
+  .split .pin{flex:1;min-width:230px;border-radius:.55rem;padding:.6rem .8rem;font-size:.82rem}
+  .pin.green{border:1px solid #bfe9df;background:#f1fbf8}.pin.red{border:1px solid #f3c6bd;background:#fff6f4}
+  .types{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.2rem}
+  .tcard{flex:1;min-width:170px;border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:.55rem;padding:.6rem .8rem;font-size:.82rem}
+  .tcard.rma{border-left-color:var(--amber)}.tcard.rtv{border-left-color:var(--red)}
+  .tcard b{display:block;margin-bottom:.15rem}
+
+  table{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:.3rem}
+  th{text-align:left;background:#f8f9fb;color:#6c7383;font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.3px;padding:.5rem .7rem;border-bottom:1px solid var(--border)}
+  td{padding:.5rem .7rem;border-bottom:1px solid var(--border);vertical-align:top}
+  code{background:#eef0f4;border-radius:4px;padding:.05rem .35rem;font-size:.82rem;font-family:ui-monospace,Consolas,monospace}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .two h3{margin:.1rem 0 .5rem;font-size:.95rem}
+  ul.clean{margin:.2rem 0;padding-left:1.1rem}.ul-tight li{margin:.45rem 0}
+  .item{margin:.55rem 0;padding-bottom:.55rem;border-bottom:1px dashed var(--border)}.item:last-child{border-bottom:none}
+  .item .h{font-weight:600}
+  .sev{font-size:.64rem;font-weight:700;padding:.08rem .4rem;border-radius:4px;margin-left:.4rem}
+  .sev.cao{background:#fde4df;color:#c0392b}.sev.tb{background:#fdf3e0;color:#cf9430}.sev.thap{background:#eef0f3;color:#74808f}
+  .arrow-in{color:var(--green);font-weight:700}
+  .done{color:#0a9c89;font-weight:700}.todo{color:#cf9430;font-weight:700}
+  @media(max-width:720px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Incoming &amp; QC — Phân tích &amp; Luồng nghiệp vụ</h1>
+    <p>Tài liệu trực quan theo dõi module Nhận hàng &amp; Kiểm định (QC): mục đích, luồng, mô hình dữ liệu, điểm tốt &amp; cần cải thiện.</p>
+    <span class="tag">IPS ERP · Purchase Suite · bản phân tích lần 1</span>
+  </div>
+
+  <h2><span class="n">1</span> Mục đích &amp; vai trò</h2>
+  <div class="card">
+    <p class="lead" style="margin-top:0"><b>Incoming &amp; QC</b> là bước <b>nhận hàng (Goods Receipt)</b> tại kho và <b>kiểm định chất lượng</b> trước khi nhập tồn.
+      Mỗi kiện hàng <code>PackagePo</code> (mã <code>…-P01</code>, có tracking) khi về sẽ được nhận, nhập serial, rồi QC từng đơn vị.</p>
+    <p class="lead" style="margin-bottom:0"><b>Nhận diện loại hàng tức thì</b> giúp kho xử lý đúng quy trình; <b>QC theo serial</b> (Ports/POE &amp; Chassis) quyết định nhập kho hay chuyển trả NCC (RTV).</p>
+    <div class="types">
+      <div class="tcard"><b>Normal goods</b> Hàng mua mới từ PO — QC rồi nhập kho available.</div>
+      <div class="tcard rma"><b>Customer Return (RMA)</b> Khách trả — kiểm tra, nếu lỗi do NCC → RTV.</div>
+      <div class="tcard rtv"><b>Supplier Return (RTV)</b> Hàng đổi/đi-về từ NCC.</div>
+    </div>
+  </div>
+
+  <h2><span class="n">2</span> Luồng nhận hàng &amp; QC</h2>
+  <div class="card">
+    <div class="flow">
+      <div class="fstep s0"><div class="s">Incoming</div><div class="t">Kiện về (ASN)</div><div class="d">Tracking + nhận diện loại</div></div>
+      <div class="arrow">→</div>
+      <div class="fstep s1"><div class="s">Receive</div><div class="t">Nhận &amp; nhập serial</div><div class="d">Theo từng dòng hàng</div></div>
+      <div class="arrow">→</div>
+      <div class="fstep s2"><div class="s">QC</div><div class="t">Kiểm định / serial</div><div class="d">Ports/POE + Chassis</div></div>
+      <div class="arrow">→</div>
+      <div class="fstep ok"><div class="s">Pass</div><div class="t">Nhập kho</div><div class="d">Stock <span class="badge b-green">available</span></div></div>
+    </div>
+    <div class="split">
+      <div class="pin green"><b>QC Pass →</b> serial đạt được nhập kho <span class="badge b-green">available</span> (putaway).</div>
+      <div class="pin red"><b>QC Fail →</b> serial lỗi tự mở <b>RTV Case</b> (<span class="badge b-red">QC Fail</span>); kiện có cả đạt &amp; lỗi → trạng thái <span class="badge b-purple">Partial</span>.</div>
+    </div>
+    <p style="margin:.9rem 0 0;font-size:.84rem;color:#6b7280"><b>Trạng thái QC:</b>
+      <span class="badge b-amber">Pending</span> <span class="badge b-green">Pass</span>
+      <span class="badge b-purple">Partial</span> <span class="badge b-red">Fail</span>
+      &nbsp;·&nbsp; <b>statusDelivery:</b> <span class="badge b-grey">Draft</span> <span class="badge b-amber">Incoming</span> <span class="badge b-green">Received</span></p>
+  </div>
+
+  <h2><span class="n">3</span> Mô hình dữ liệu (các field thật)</h2>
+  <div class="card" style="padding:0">
+    <table>
+      <thead><tr><th>Field</th><th>Kiểu</th><th>Mô tả</th></tr></thead>
+      <tbody>
+        <tr><td><code>packagePoNo</code></td><td>string</td><td>Mã kiện, ví dụ <code>IPS-PO0000042-P01</code></td></tr>
+        <tr><td><code>purchaseOrderId</code></td><td>ref</td><td>PO liên quan (hoặc "—" với hàng trả)</td></tr>
+        <tr><td><code>type</code></td><td>enum</td><td>normal / rma / rtv</td></tr>
+        <tr><td><code>statusDelivery</code></td><td>enum</td><td>Draft · Incoming · Received · Skipped</td></tr>
+        <tr><td><code>qc</code></td><td>enum</td><td><b>(mở rộng)</b> pending · pass · partial · fail</td></tr>
+        <tr><td><code>courier</code> · <code>trackingNumber</code></td><td>string</td><td>Hãng &amp; mã vận chuyển</td></tr>
+        <tr><td><code>supplierId</code> · <code>orgId</code></td><td>ref</td><td>NCC/nguồn &amp; kho</td></tr>
+        <tr><td><code>receivedDate</code> · <code>receivedBy</code></td><td>date/ref</td><td>Ngày &amp; người nhận</td></tr>
+        <tr><td><code>isReturned</code></td><td>0/1</td><td>Cờ hàng trả (field gốc BE cho RMA/RTV)</td></tr>
+        <tr><td><code>statusPortsPOE</code> · <code>statusChassis</code> · <code>hasTestLog</code></td><td>bool</td><td><b>(theo BE)</b> QC tổng kiện + cờ có test log — dùng cho filter &amp; Test Report</td></tr>
+        <tr><td><code>hashtags[]</code></td><td>array</td><td><b>(theo BE)</b> <code>#2AUS</code>/<code>#2US</code> · <code>#RMA</code>/<code>#RTV</code></td></tr>
+        <tr><td><code>listFiles[]</code></td><td>array</td><td><b>(theo BE)</b> ảnh/label/box/đính kèm — <code>{ name, kind, type, isImage }</code></td></tr>
+        <tr><td><code>infoEstReceivedAi[]</code></td><td>array</td><td><b>(theo BE)</b> AI nhận diện kiện eBay — <code>{ qty, brand, partNumber, condition }</code></td></tr>
+        <tr><td><code>seller</code> · <code>info</code> · <code>notes</code></td><td>obj/text</td><td><b>(theo BE)</b> Người bán (eBay), tiêu đề/ref, ghi chú nội bộ</td></tr>
+        <tr><td><code>statusShipping</code></td><td>object</td><td><b>(theo BE)</b> Trạng thái + sự kiện vận chuyển</td></tr>
+        <tr><td><code>notesOfBuyer</code></td><td>text</td><td>Ghi chú người mua (buyer note)</td></tr>
+        <tr><td><code>details[]</code></td><td>array</td><td><code>productModelId, condition, quantity, isRAM, ebayItemId, serials[]</code></td></tr>
+        <tr><td><code>serials[].serialNumberA</code></td><td>string</td><td>Số serial</td></tr>
+        <tr><td><code>serials[].optionVisualInspection</code></td><td>object</td><td><code>{ statusPortsPOE, statusChassis }</code> — kết quả QC từng serial</td></tr>
+        <tr><td><code>rtvNo</code></td><td>string</td><td>RTV sinh ra khi QC fail</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2><span class="n">4</span> Đã làm tốt &amp; Cần cải thiện</h2>
+  <div class="two">
+    <div class="card">
+      <h3 style="color:#0a9c89">✓ Đã làm tốt</h3>
+      <ul class="clean ul-tight">
+        <li><b>Danh sách gom theo Purchase Order</b> (accordion) — đúng chuẩn <code>ReceivingV2</code> thật: header PO (kho, order date, eBay buyer, order total, Xero, status) + các kiện con bên trong.</li>
+        <li>Hàng kiện hiển thị <b>ảnh/thumbnail</b>, qty đặt/nhận, tracking + courier, <b>hashtag</b> (#2AUS/#2US, #RMA/#RTV), notes &amp; buyer note, AI detected.</li>
+        <li>Lọc đầy đủ: NCC, <b>statusDelivery</b> (mặc định Incoming), eBay buyer, buyer note, <b>SN-only</b> + offcanvas nâng cao (tracking, courier, condition, Ports/Chassis, test log, qty/total/date range, country…).</li>
+        <li><b>Test Report view</b> (toggle) + drawer 4 tab: Package (files/AI/hashtag) · Serials &amp; QC (per-serial + tổng kết) · Shipping · Activity.</li>
+        <li>QC theo serial (Run QC) — Pass → nhập kho, Fail → tự mở RTV; nhận diện loại hàng bằng chip màu.</li>
+        <li>Form intake: Details · List Products · Images &amp; files; courier auto-detect; statusDelivery tự về Received khi đủ serial.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="color:#c0563c">✗ Cần cải thiện</h3>
+      <div class="item"><div class="h">QC trước đây ở mức cả kiện <span class="sev cao">Cao</span></div>
+        <div>Pass/Fail nguyên kiện, không chấm từng serial. <span class="arrow-in">→ Đã thêm</span> <b>QC theo serial</b> (Run QC): chấm Ports/POE &amp; Chassis từng đơn vị.</div></div>
+      <div class="item"><div class="h">Chưa có trạng thái "một phần" <span class="sev cao">Cao</span></div>
+        <div><span class="arrow-in">→ Đã thêm</span> trạng thái <b>Partial</b> + <b>RTV gom mọi serial lỗi</b> (thay vì 1 serial).</div></div>
+      <div class="item"><div class="h">Thiếu tổng kết QC <span class="sev tb">TB</span></div>
+        <div><span class="arrow-in">→ Đã thêm</span> thẻ tổng kết Passed / Failed / Pending / tổng serial trong drawer.</div></div>
+      <div class="item"><div class="h">Form nhỏ, thiếu ghi chú/ngày nhận <span class="sev tb">TB</span></div>
+        <div><span class="arrow-in">→ Đã sửa</span> form ~95% màn hình + field Received date &amp; Notes.</div></div>
+      <div class="item"><div class="h">Vị trí kho (putaway) khi QC pass <span class="sev thap">Thấp</span></div>
+        <div>Để dành: gán bin/location khi nhập kho; quét mã vạch.</div></div>
+      <div class="item"><div class="h">Test log &amp; ảnh QC <span class="sev thap">Thấp</span></div>
+        <div>Để dành: gắn test log (PID/VID) &amp; ảnh chụp theo serial.</div></div>
+    </div>
+  </div>
+
+  <h2><span class="n">5</span> Khuyến nghị UI/UX</h2>
+  <div class="card">
+    <ul class="clean ul-tight">
+      <li><b>QC theo serial</b> dạng lưới: chọn Pass/Fail/N-A nhanh cho Ports/POE &amp; Chassis.</li>
+      <li><b>Tổng kết QC</b> rõ ràng (đạt/lỗi/chờ) + chip trạng thái Partial.</li>
+      <li>Nhận diện loại hàng bằng <b>màu</b>; tracking là link tới hãng vận chuyển.</li>
+      <li>Form lớn để nhập nhiều serial; quét mã thay cho gõ tay (giai đoạn sau).</li>
+    </ul>
+  </div>
+
+  <h2><span class="n">6</span> Roadmap</h2>
+  <div class="card">
+    <ul class="clean">
+      <li><span class="done">Đã làm (bản này):</span> QC theo serial (Run QC) · trạng thái Partial · RTV gom serial lỗi · tổng kết QC · form lớn + Received date/Notes · trang phân tích này.</li>
+      <li><span class="todo">Sẽ làm:</span> putaway theo bin/location · quét mã vạch · test log + ảnh QC theo serial · liên kết RMA (khách trả) → QC → RTV liền mạch.</li>
+    </ul>
+    <p style="margin:.8rem 0 0;font-size:.82rem;color:#6b7280">Mở từ nút <b>"ℹ Analysis &amp; flow"</b> trên trang Incoming &amp; QC.</p>
+  </div>
+</div>
+</body>
+</html>

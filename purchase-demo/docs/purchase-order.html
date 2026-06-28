@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Purchase Order (PO) — Phân tích &amp; Luồng | IPS ERP</title>
+<style>
+  :root{--primary:#405189;--green:#0ab39c;--blue:#299cdb;--amber:#f7b84b;--red:#f06548;--purple:#6559cc;
+    --bg:#f3f3f9;--ink:#212529;--muted:#878a99;--border:#e9ebec;--radius:.6rem;
+    --font:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;}
+  *{box-sizing:border-box} html,body{margin:0;padding:0}
+  body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.55}
+  .wrap{max-width:1080px;margin:0 auto;padding:1.5rem 1.3rem 4rem}
+  .top{background:linear-gradient(100deg,#405189,#4a5c9c);color:#fff;border-radius:.8rem;padding:1.4rem 1.6rem;margin-bottom:1.4rem;box-shadow:0 6px 24px rgba(64,81,137,.25)}
+  .top h1{margin:0;font-size:1.5rem} .top p{margin:.4rem 0 0;color:#cfd6ee;font-size:.92rem}
+  .top .tag{display:inline-block;margin-top:.7rem;background:rgba(255,255,255,.16);padding:.2rem .6rem;border-radius:20px;font-size:.72rem;font-weight:600}
+  h2{font-size:1.12rem;margin:1.8rem 0 .7rem;display:flex;align-items:center;gap:.5rem}
+  h2 .n{width:26px;height:26px;border-radius:7px;background:var(--primary);color:#fff;display:inline-grid;place-items:center;font-size:.82rem;font-weight:700}
+  .card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.2rem;box-shadow:0 1px 2px rgba(56,65,74,.08)}
+  p.lead{color:#4a5160}
+  .badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.72rem;font-weight:700;padding:.18rem .55rem;border-radius:20px}
+  .b-grey{background:#eef0f3;color:#74808f}.b-amber{background:#fdf3e0;color:#cf9430}.b-blue{background:#dff0fb;color:#2589c2}
+  .b-green{background:#d9f4ef;color:#0a9c89}.b-red{background:#fde4df;color:#d8513c}.b-purple{background:#e6e3f7;color:#5346b8}
+
+  .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:.5rem}
+  .fstep{flex:1;min-width:104px;background:#fff;border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:.55rem;padding:.55rem .65rem}
+  .fstep .s{font-size:.64rem;color:var(--muted);font-weight:700;text-transform:uppercase}
+  .fstep .t{font-weight:700;font-size:.82rem;margin-top:.15rem}
+  .fstep .d{font-size:.72rem;color:#6b7280;margin-top:.2rem}
+  .fstep.s0{border-left-color:#9aa1ad}.fstep.s1{border-left-color:var(--purple)}.fstep.s2{border-left-color:var(--amber)}
+  .fstep.s3{border-left-color:var(--blue)}.fstep.s4{border-left-color:var(--green)}
+  .arrow{align-self:center;color:#b6bcc7;font-weight:700;font-size:1.05rem}
+  .branch{display:flex;gap:.6rem;margin-top:.7rem;flex-wrap:wrap}
+  .branch .pin{flex:1;min-width:230px;border:1px dashed var(--border);border-radius:.55rem;padding:.6rem .8rem;font-size:.82rem;background:#fcfcfe}
+  .branch .pin.amber{border-color:#f6e2bd;background:#fffaf0}
+  .branch .pin.green{border-color:#bfe9df;background:#f1fbf8}
+
+  table{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:.3rem}
+  th{text-align:left;background:#f8f9fb;color:#6c7383;font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.3px;padding:.5rem .7rem;border-bottom:1px solid var(--border)}
+  td{padding:.5rem .7rem;border-bottom:1px solid var(--border);vertical-align:top}
+  code{background:#eef0f4;border-radius:4px;padding:.05rem .35rem;font-size:.82rem;font-family:ui-monospace,Consolas,monospace}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .two h3{margin:.1rem 0 .5rem;font-size:.95rem}
+  ul.clean{margin:.2rem 0;padding-left:1.1rem}.ul-tight li{margin:.45rem 0}
+  .item{margin:.55rem 0;padding-bottom:.55rem;border-bottom:1px dashed var(--border)}.item:last-child{border-bottom:none}
+  .item .h{font-weight:600}
+  .sev{font-size:.64rem;font-weight:700;padding:.08rem .4rem;border-radius:4px;margin-left:.4rem}
+  .sev.cao{background:#fde4df;color:#c0392b}.sev.tb{background:#fdf3e0;color:#cf9430}.sev.thap{background:#eef0f3;color:#74808f}
+  .arrow-in{color:var(--green);font-weight:700}
+  .done{color:#0a9c89;font-weight:700}.todo{color:#cf9430;font-weight:700}
+  @media(max-width:720px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Purchase Order (PO) — Phân tích &amp; Luồng nghiệp vụ</h1>
+    <p>Tài liệu trực quan theo dõi module PO: mục đích, luồng vòng đời, mô hình dữ liệu, điểm tốt &amp; điểm cần cải thiện.</p>
+    <span class="tag">IPS ERP · Purchase Suite · bản phân tích lần 1</span>
+  </div>
+
+  <h2><span class="n">1</span> Mục đích &amp; vai trò</h2>
+  <div class="card">
+    <p class="lead" style="margin-top:0"><b>Purchase Order (PO)</b> là chứng từ <b>đặt mua chính thức</b> gửi nhà cung cấp.
+      PO sinh ra từ <b>3 nguồn</b>: <span class="badge b-purple">PR</span> (đã duyệt báo giá), <span class="badge b-amber">eBay</span> (đồng bộ &amp; tự duyệt), hoặc <span class="badge b-grey">Manual</span>.</p>
+    <p class="lead" style="margin-bottom:0">PO theo dõi <b>vận chuyển (tracking), nhận hàng (kiện/GR), eBay &amp; Xero Bill</b>, và là gốc cho bước
+      <b>đối chiếu 3 chiều (3-way match): PO ↔ Goods Receipt ↔ Bill</b> trước khi thanh toán.</p>
+  </div>
+
+  <h2><span class="n">2</span> Luồng vòng đời (status flow thật)</h2>
+  <div class="card">
+    <div class="flow">
+      <div class="fstep s0"><div class="s">draft</div><div class="t">Nháp</div><div class="d">Tạo PO / từ PR</div></div>
+      <div class="arrow">→</div>
+      <div class="fstep s1"><div class="s">sent</div><div class="t">Gửi NCC</div><div class="d">Đặt mua chính thức</div></div>
+      <div class="arrow">→</div>
+      <div class="fstep s2"><div class="s">incoming</div><div class="t">Đang về</div><div class="d">ASN / tracking</div></div>
+      <div class="arrow">→</div>
+      <div class="fstep s3"><div class="s">receiving</div><div class="t">Đang nhận</div><div class="d">Nhận kiện → QC</div></div>
+      <div class="arrow">→</div>
+      <div class="fstep s3"><div class="s">partially received</div><div class="t">Nhận một phần</div><div class="d">Còn hàng chờ</div></div>
+      <div class="arrow">→</div>
+      <div class="fstep s4"><div class="s">received</div><div class="t">Đã nhận đủ</div><div class="d">→ 3-way match</div></div>
+    </div>
+    <div class="branch">
+      <div class="pin amber"><b>Hủy:</b> PO có thể chuyển <span class="badge b-red">cancelled</span> khi không còn nhu cầu.</div>
+      <div class="pin green"><b>eBay tự động:</b> PO đồng bộ từ eBay được <b>tự duyệt</b> và gắn <code>ebayOrderID</code> / <code>ebayBuyerID</code>.</div>
+      <div class="pin green"><b>Nhận hàng:</b> mỗi <code>PackagePo</code> (mã <code>…-P01</code>) khi <b>Received</b> sẽ cập nhật tiến độ nhận &amp; trạng thái PO; hàng lỗi QC → mở RTV.</div>
+    </div>
+  </div>
+
+  <h2><span class="n">3</span> Mô hình dữ liệu — Demo ↔ Field thật (BE)</h2>
+  <div class="card">
+    <p class="lead" style="margin-top:0">
+      PO là module <b>có thật</b> và đang chạy: <code>PurchaseOrder</code> + <code>PurchaseOrderDetail</code> + <code>PackagePo</code> (+ <code>PackagePoDetail</code>).
+      Model BE là <code>{strict:false}</code> nên field nghiệp vụ lấy từ controller + payload FE.
+      <span class="badge b-green">THẬT</span> = đúng tên BE · <span class="badge b-blue">KHÁC TÊN</span> = có thật, tên khác ·
+      <span class="badge b-amber">MỚI</span> = nâng cấp theo <code>ERP_DESIGN.md</code>, chưa có ở BE.
+    </p>
+  </div>
+  <div class="card" style="padding:0;margin-top:.7rem">
+    <table>
+      <thead><tr><th>Field (demo)</th><th>Loại</th><th>Field thật (BE)</th><th>Mô tả</th></tr></thead>
+      <tbody>
+        <tr><td><code>code</code></td><td><span class="badge b-green">THẬT</span></td><td><code>code</code></td><td>Sinh tự động <code>IPS-PO0000042</code> (controller pad 7 số)</td></tr>
+        <tr><td><code>status</code></td><td><span class="badge b-green">THẬT</span></td><td><code>status</code></td><td><code>draft·sent·incoming·receiving·partially received·received·cancelled·skipped</code> (demo thiếu <code>skipped</code>)</td></tr>
+        <tr><td><code>source</code></td><td><span class="badge b-amber">MỚI</span></td><td>— (suy ra)</td><td><b>Không phải field thật.</b> Thật phân biệt eBay bằng <code>ebayOrderID != null</code></td></tr>
+        <tr><td><code>supplierId</code> · <code>orgId</code></td><td><span class="badge b-green">THẬT</span></td><td>giống (ref Org)</td><td><code>orgId</code> demo dùng đúng ObjectID kho thật (AU/US/VN); <code>supplierName</code> ↔ <code>supplier.name</code></td></tr>
+        <tr><td><code>orderDate</code> · <code>receivedDate</code> · <code>reference</code> · <code>currency</code></td><td><span class="badge b-green">THẬT</span></td><td>giống</td><td>Ngày, tham chiếu, tiền tệ</td></tr>
+        <tr><td><code>paymentTerm</code></td><td><span class="badge b-blue">KHÁC TÊN</span></td><td><code>paymentTermId</code> →ConfigurationTerm</td><td>Demo lưu chuỗi "Net 30"; thật ref → <code>paymentTerm.name</code></td></tr>
+        <tr><td><code>ebayOrderID</code> · <code>ebayBuyerID</code></td><td><span class="badge b-green">THẬT</span></td><td>giống</td><td>Tích hợp eBay (+ thật còn <code>ebayBuyerEmail, transactionId</code>)</td></tr>
+        <tr><td><code>xeroBill</code></td><td><span class="badge b-blue">KHÁC TÊN</span></td><td><code>xeroBillId</code></td><td>Hoá đơn Xero</td></tr>
+        <tr><td><code>subTotal·total</code></td><td><span class="badge b-green">THẬT</span></td><td>giống</td><td>Tổng tiền</td></tr>
+        <tr><td><code>tax</code> + <code>taxOption</code></td><td><span class="badge b-blue">KHÁC TÊN</span></td><td><code>totalTax</code> (object)</td><td>Thật lưu object thuế; demo đơn giản số + enum GST/Export</td></tr>
+        <tr><td><code>shippingFee</code></td><td><span class="badge b-green">THẬT</span></td><td><code>shippingFee</code></td><td>Thật có thể là object</td></tr>
+        <tr><td><code>buyersNote</code> (header)</td><td><span class="badge b-blue">KHÁC TÊN</span></td><td><code>PackagePo.notesOfBuyer</code></td><td>Thật nằm trên <b>kiện</b>, không trên header PO</td></tr>
+        <tr><td><code>lines[]</code></td><td><span class="badge b-green">THẬT</span></td><td><code>PurchaseOrderDetail[]</code></td><td>Demo <code>productModelId(=CODE), quantity, unitPrice, condition, ebayTitle, serialNumbers[]</code> ↔ thật <code>productModelId(ObjectID)+productModelCode, quantity, price+amount, condition+conditionDisplayName, ebayTitle, ebayItemId, transactionID, serialNumbers[]+serialNumbersInfo[]</code></td></tr>
+        <tr><td><code>lines[].received</code></td><td><span class="badge b-amber">MỚI</span></td><td>— (suy từ PackagePo)</td><td>Tiến độ nhận theo dòng: thật tính từ <code>PackagePoDetail</code></td></tr>
+        <tr><td><code>packages[]</code> / <code>DB.packagePo</code></td><td><span class="badge b-green">THẬT</span></td><td><code>PackagePo[]</code></td><td>Demo <code>packagePoNo, courier, trackingNumber, statusDelivery, receivedBy, totalQty, details[]</code> ↔ thật <code>packagePoNo, courierName, trackingNumber, statusDelivery(Draft/Incoming/Received/Skipped), receivedById, notesOfBuyer, packagePoDetails[]</code> (<b>courier→courierName</b>)</td></tr>
+        <tr><td><code>addressShipToId</code> · <code>addressBillToId</code></td><td><span class="badge b-green">THẬT</span></td><td>giống (ref User)</td><td>Demo trỏ vào <code>contactPersons</code> của NCC; thật ref User</td></tr>
+        <tr><td><code>approval</code></td><td><span class="badge b-amber">MỚI</span></td><td>—</td><td>Duyệt PO theo ma trận giá trị (legacy không có)</td></tr>
+        <tr><td><code>asn</code> · <code>dropShip</code>/<code>salesOrderRef</code>/<code>shipToCustomer</code></td><td><span class="badge b-amber">MỚI</span></td><td>—</td><td>Partner Portal ASN &amp; drop-ship: MỚI</td></tr>
+        <tr><td><code>bill</code></td><td><span class="badge b-amber">MỚI</span></td><td>(≈ Xero + 3-way)</td><td>Hoá đơn NCC cho 3-way match: MỚI ở demo</td></tr>
+        <tr><td><code>quotes[]</code> · <code>prNo</code></td><td><span class="badge b-amber">MỚI</span></td><td>—</td><td>Kế thừa so sánh báo giá &amp; link từ PR</td></tr>
+        <tr><td>(thiếu ở demo)</td><td><span class="badge b-grey">THẬT</span></td><td><code>createdById, representativesWarehouseId, representativesPartnerId, purchaseTeam, trackingNumbers[].code</code></td><td>Field thật demo chưa mô phỏng</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="margin:.5rem .2rem 0;font-size:.8rem;color:#6b7280">API thật: <code>/api/purchase-orders/*</code> (data-save / get-list / get-info) &amp; <code>/api/package-po/*</code>. Mapping đầy đủ: <code>docs/PR-PO-DATA-NOTES.md</code>.</p>
+
+  <h2><span class="n">4</span> Đã làm tốt &amp; Cần cải thiện</h2>
+  <div class="two">
+    <div class="card">
+      <h3 style="color:#0a9c89">✓ Đã làm tốt</h3>
+      <ul class="clean ul-tight">
+        <li>Danh sách PO đúng cột thật: <b>PO No, Shipping (courier+tracking), WH, Model, Reference, Supplier, ngày, Buyer, Status</b>.</li>
+        <li>Bộ lọc đầy đủ + <b>offcanvas nâng cao</b> (tracking, courier, model, buyer, khoảng ngày…).</li>
+        <li>Drawer nhiều tab + chuyển trạng thái theo vòng đời (Approve &amp; send → incoming → receiving → received).</li>
+        <li>Chip <b>nguồn</b> (eBay/PR/Manual) &amp; <b>Xero</b>; kế thừa <b>so sánh báo giá</b> từ PR.</li>
+        <li>Form Add/Edit chia tab: Details · Line items.</li>
+        <li><b>Nhận hàng một phần</b> theo từng dòng/serial (Receive shipment) + tiến độ Ordered/Received/Outstanding.</li>
+        <li>Tab <b>Address</b>: địa chỉ liên hệ NCC + chọn Ship-To/Bill-To.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="color:#c0563c">✗ Cần cải thiện</h3>
+      <div class="item"><div class="h">Form chưa đủ lớn <span class="sev cao">Cao</span></div>
+        <div>Trước modal 1000px. <span class="arrow-in">→ Đã sửa: modal ~95% màn hình, input lớn hơn.</span></div></div>
+      <div class="item"><div class="h">Thiếu tổng tiền: ship + thuế <span class="sev cao">Cao</span></div>
+        <div>Trước chỉ cộng dòng hàng. <span class="arrow-in">→ Đã thêm</span> Shipping fee + Tax (GST 10% / Export 0%) + bảng tổng Subtotal/Ship/GST/Total.</div></div>
+      <div class="item"><div class="h">3-Way match thật (PO ↔ GR ↔ Bill) <span class="sev cao">Cao</span></div>
+        <div><span class="arrow-in">→ Đã làm:</span> tab <b>3-Way Match</b> — ghi <b>hoá đơn NCC</b> (qty + đơn giá), đối chiếu từng dòng với <b>tolerance ±5%</b> (qty ≤ đã nhận); exception <b>chặn duyệt</b> + Flag on-hold; <b>Approve for payment</b> khi khớp.</div></div>
+      <div class="item"><div class="h">eBay / Xero / Source là dữ liệu hệ thống <span class="sev tb">TB</span></div>
+        <div>Trước cho gõ tay trong form (dễ sai). <span class="arrow-in">→ Đã sửa:</span> bỏ khỏi form — <b>source</b> tự gán (Manual/PR/eBay), eBay &amp; Xero <b>read-only</b> &amp; chỉ hiện khi có.</div></div>
+      <div class="item"><div class="h">Tab Detail dạng danh sách phẳng <span class="sev tb">TB</span></div>
+        <div><span class="arrow-in">→ Đã sửa:</span> gom thành <b>thẻ nhóm</b> (Order info · Financials · Integration chỉ hiện khi có), 2 cột.</div></div>
+      <div class="item"><div class="h">Nhận một phần theo dòng/serial <span class="sev cao">Cao</span></div>
+        <div><span class="arrow-in">→ Đã làm:</span> "Receive shipment" nhập SL từng dòng (+serial) → tạo kiện vào Incoming &amp; QC; PO tự chuyển <b>partially received → received</b>.</div></div>
+      <div class="item"><div class="h">Serial number hiển thị chưa chuẩn <span class="sev cao">Cao</span></div>
+        <div><span class="arrow-in">→ Đã sửa (2026-06-28):</span> SN <b>chỉ xuất hiện sau khi nhận</b> (đơn incoming/sent/draft → không có SN, đúng dữ liệu thật); tab <b>Line items</b> thêm <b>cột "Serial Number"</b> (chip, 8 cái đầu + "Show more") giống FE thật. Schema &amp; format SN thật ở <code>data-reference/serial-number.md</code> (dump thật ở <code>data/</code>).</div></div>
+      <div class="item"><div class="h">Thiếu địa chỉ NCC (Ship-To/Bill-To) <span class="sev tb">TB</span></div>
+        <div><span class="arrow-in">→ Đã thêm</span> tab <b>Address</b> từ contactPersons của NCC; chọn Ship-To/Bill-To lưu vào PO.</div></div>
+      <div class="item"><div class="h">Duyệt PO Manual theo ngưỡng <span class="sev tb">TB</span></div>
+        <div><span class="arrow-in">→ Đã làm:</span> PO <b>Manual</b> phải <b>duyệt theo ma trận giá trị</b> (Team Lead ≤A$1k · Dept Head ≤A$5k · Director &gt;A$5k) trước khi gửi NCC; <b>Reject → về draft</b> kèm lý do; PR &amp; eBay vẫn auto-approve.</div></div>
+      <div class="item"><div class="h">In/gửi PO · ASN · drop-ship <span class="sev thap">Backlog</span></div>
+        <div><span class="arrow-in">→ Đã làm:</span> <b>Print PO</b> (PDF in trình duyệt, kèm địa chỉ Ship-To/Bill-To) + email log; <b>Partner Portal ASN</b> (NCC xác nhận ETA/tracking → incoming); <b>drop-ship PO</b> (gắn sales order, giao thẳng khách, bỏ qua nhập kho).</div></div>
+    </div>
+  </div>
+
+  <h2><span class="n">5</span> Khuyến nghị UI/UX</h2>
+  <div class="card">
+    <ul class="clean ul-tight">
+      <li><b>Form lớn, chia tab</b> (Details / Line items / Packages) + <b>bảng tổng tiền</b> rõ ràng.</li>
+      <li><b>Tiến độ nhận hàng</b> dạng thanh % theo từng dòng; chip 3-way match nổi bật.</li>
+      <li>Tracking là <b>link</b> tới hãng vận chuyển; nguồn &amp; Xero hiển thị bằng chip màu.</li>
+      <li>Nút hành động đổi theo trạng thái; dùng drawer xem nhanh, modal lớn để nhập.</li>
+    </ul>
+  </div>
+
+  <h2><span class="n">6</span> Roadmap</h2>
+  <div class="card">
+    <ul class="clean">
+      <li><span class="done">Đã làm:</span> form lớn chia tab · tổng tiền (ship + GST) · bỏ field hệ thống khỏi form · Detail tab thẻ nhóm · nhận hàng một phần theo dòng/serial · tab Address (Ship-To/Bill-To) · Packages tab gắn nhận hàng · 3-Way Match thật · duyệt PO Manual theo ma trận giá trị · <b>in/gửi PO (PDF + email)</b> · <b>drop-ship PO (gắn sales order)</b> · <b>Partner Portal — NCC xác nhận ASN</b> · trang phân tích này.</li>
+      <li><span style="color:#9aa1ad;font-weight:700">Backlog (để dành):</span> landed cost (phân bổ ship/thuế vào dòng) · EDI thật cho PO/ASN · Sales module để gắn sales order thật cho drop-ship.</li>
+    </ul>
+    <p style="margin:.8rem 0 0;font-size:.82rem;color:#6b7280">Mở từ nút <b>"ℹ Analysis &amp; flow"</b> trên trang Purchase Orders.</p>
+  </div>
+</div>
+</body>
+</html>

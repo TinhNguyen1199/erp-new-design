@@ -1,0 +1,208 @@
+{
+  "id": "6a34b1939465b22f1a5041db",
+  "supplierId": "6a34b1939465b22f1a5041da",
+  "orgId": "5fadc7b0f070e4b64b53ac9d",
+  "countryShipTo": "USA",
+  "ebayShippingAddress": {
+    "Name": "Frank Kieu C/o Prology",
+    "Street1": "17150 Newhope St, Ste 308",
+    "Street2": {},
+    "CityName": "Fountain Valley",
+    "StateOrProvince": "CA",
+    "Country": "US",
+    "CountryName": "United States",
+    "Phone": "7146893332",
+    "PostalCode": "92708-4251",
+    "AddressOwner": "eBay"
+  },
+  "rootOrgId": "5fadc73ff070e4b64b53ac94",
+  "code": "13-14785-15968",
+  "ebayOrderID": "13-14785-15968",
+  "source": "ebay",
+  "status": "partially received",
+  "ebaySellerId": "petervnzla11",
+  "ebayBuyerID": "prologyinc8",
+  "ebayBuyerEmail": "admin@prology.net",
+  "transactionId": "10084039511913",
+  "orderLineItemId": "327218398648-10084039511913",
+  "trackingNumbers": [
+    {
+      "code": "9400108106245282043986",
+      "courierName": "USPS"
+    }
+  ],
+  "shippingFee": {
+    "qty": 1,
+    "option": "CUSTOM",
+    "value": 0,
+    "amount": 0
+  },
+  "site": "ebay.com",
+  "adjustmentAmount": 0,
+  "amountSaved": 0,
+  "taxesEbay": 0,
+  "amountPaid": "25.0",
+  "orderDate": "2026-06-19T02:35:14.000Z",
+  "currency": "USD",
+  "hasItemDiscount": false,
+  "ebayShippingFee": 0,
+  "ebayPaidTime": "2026-06-19T02:35:14.063Z",
+  "ebayShippedTime": "2026-06-22T11:39:03.000Z",
+  "subTotal": 25,
+  "total": 25,
+  "totalEbay": 25,
+  "amountPaidEbay": 25,
+  "checkoutStatusEbay": {
+    "eBayPaymentStatus": "NoPaymentFailure",
+    "LastModifiedTime": "2026-06-26T18:56:35.000Z",
+    "PaymentMethod": "PayPal",
+    "Status": "Complete",
+    "IntegratedMerchantCreditCardEnabled": "false",
+    "PaymentInstrument": "PayPal"
+  },
+  "shippingServiceSelectedEbay": {
+    "ShippingService": "USPSParcel",
+    "ShippingServiceCost": "0.0",
+    "ShippingPackageInfo": {
+      "ActualDeliveryTime": "2026-06-26T11:46:00.000Z"
+    }
+  },
+  "paymentTerms": "PayPal",
+  "shippingService": "USPSParcel",
+  "stockOrgId": "5fadc7b0f070e4b64b53ac9d",
+  "sharingWithOrgIds": [
+    "5fadc7b0f070e4b64b53ac9d",
+    "5fadc73ff070e4b64b53ac94"
+  ],
+  "updatedAt": "2026-06-26T21:03:11.056Z",
+  "createdAt": "2026-06-19T03:03:47.312Z",
+  "_iid": 22944,
+  "receivedDate": "2026-06-26T21:03:10.976Z",
+  "updatedById": "63ef356949608a2f433d323a",
+  "noteToEbay": [
+    {
+      "transactionID": "10084039511913",
+      "itemID": "327218398648",
+      "account": "prologyinc8",
+      "offerID": "13-14785-15968",
+      "receivedDate": "2026-06-26T21:03:10.976Z",
+      "note": "2026-06-27 1x SAS-BACKPLANE; PBYFU0BTM3F0MO; UB; partially received; 1x 633540-001; KR2ABQ6134; UB; partially received",
+      "updatedAt": "2026-06-26T21:03:11.051Z"
+    }
+  ],
+  "org": {
+    "id": "5fadc7b0f070e4b64b53ac9d",
+    "name": "US",
+    "code": "US",
+    "status": "active"
+  },
+  "supplier": {
+    "id": "6a34b1939465b22f1a5041da",
+    "name": "petervnzla11",
+    "code": "PETE0018",
+    "status": "active",
+    "source": [
+      "ebay"
+    ]
+  },
+  "purchaseOrderDetails": [
+    {
+      "id": "6a34b1939465b22f1a5041dc",
+      "purchaseOrderId": "6a34b1939465b22f1a5041db",
+      "orgId": "5fadc7b0f070e4b64b53ac9d",
+      "rootOrgId": "5fadc73ff070e4b64b53ac94",
+      "quantity": "1",
+      "price": "25.0",
+      "ebayTitle": "HP SAS Backplane 2.5 (638928-001) + two cables + 512mb Cache Card (633540-001)",
+      "originalItemPrice": null,
+      "condition": "USEB",
+      "conditionDisplayName": null,
+      "ebayItemId": "327218398648",
+      "transactionID": "10084039511913",
+      "orderLineItemID": "327218398648-10084039511913",
+      "status": "active",
+      "site": "ebay.com",
+      "updatedAt": "2026-06-26T21:03:11.240Z",
+      "createdAt": "2026-06-19T03:03:47.352Z",
+      "_iid": 32648,
+      "productModelCode": "SAS-BACKPLANE",
+      "productModelId": "6a3ee0f011a7f32070643fb5",
+      "updatedById": "63ef356949608a2f433d323a"
+    },
+    {
+      "id": "6a3ee189359d6020d5b3384e",
+      "purchaseOrderId": "6a34b1939465b22f1a5041db",
+      "productModelId": "64dc994133eae425f9bac494",
+      "productModelCode": "633540-001",
+      "status": "active",
+      "shortDescription": null,
+      "quantity": 1,
+      "addFromPackage": "6a34b1d09465b22f1a5041df",
+      "condition": "USEB",
+      "updatedAt": "2026-06-26T21:03:09.865Z",
+      "createdAt": "2026-06-26T20:31:05.887Z",
+      "createdById": "63ef356949608a2f433d323a",
+      "updatedById": "63ef356949608a2f433d323a",
+      "_iid": 32815
+    }
+  ],
+  "packagePo": [
+    {
+      "id": "6a34b1d09465b22f1a5041df",
+      "purchaseOrderId": "6a34b1939465b22f1a5041db",
+      "orgId": "5fadc7b0f070e4b64b53ac9d",
+      "receivedById": "63ef356949608a2f433d323a",
+      "supplierId": "6a34b1939465b22f1a5041da",
+      "updatedById": "63ef356949608a2f433d323a",
+      "packagePoNo": "13-14785-15968-P01",
+      "trackingNumber": "9400108106245282043986",
+      "courierName": "USPS",
+      "info": "HP SAS Backplane 2.5 (638928-001) + two cables + 512mb Cache Card (633540-001)",
+      "packagePoDate": "2026-06-19T03:04:48.136Z",
+      "type": "Incoming",
+      "statusDelivery": "Received",
+      "seller": {
+        "id": "6a34b1939465b22f1a5041da",
+        "name": "petervnzla11"
+      },
+      "status": "active",
+      "statusVerified": false,
+      "orderDateOfPO": "2026-06-19T02:35:14.000Z",
+      "checkedItemId": "327218398648",
+      "estimatedDeliveryTimeMin": "2026-06-23T07:00:00.000Z",
+      "estimatedDeliveryTimeMax": "2026-06-27T07:00:00.000Z",
+      "ebayOrderID": "13-14785-15968",
+      "updatedAt": "2026-06-28T07:31:06.879Z",
+      "createdAt": "2026-06-19T03:04:48.136Z",
+      "_iid": 13315,
+      "isDownloadImagesEbay": true,
+      "notesOfBuyer": null,
+      "infoEstReceivedAi": [
+        {
+          "qty": 1,
+          "partNumber": "638928-001,633540-001,633538-001",
+          "brand": "HP",
+          "specs": "HP SAS Backplane 2.5\" (8-port) with two SAS cables and 512MB cache card (512MB module, SP# 633540-001)",
+          "condition": "Used"
+        }
+      ],
+      "statusShipping": {
+        "recipientId": null,
+        "details": [],
+        "estimatedDeliveryMin": null,
+        "estimatedDeliveryMax": null,
+        "warning": "Reach maximum try. Look like USPS block the request"
+      },
+      "extraProduct": "",
+      "isReturned": 0,
+      "noImageInvoice": 1,
+      "noImageLabel": 0,
+      "notes": "",
+      "receivedDate": "2026-06-26T21:03:10.027Z",
+      "snNotUpdateList": [],
+      "totalQty": 2,
+      "notesEbay": "2026-06-27 1x SAS-BACKPLANE; PBYFU0BTM3F0MO; UB; partially received; 1x 633540-001; KR2ABQ6134; UB; partially received",
+      "isReport": true
+    }
+  ]
+}

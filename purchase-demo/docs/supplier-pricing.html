@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Supplier Pricing — Phân tích &amp; Luồng | IPS ERP</title>
+<style>
+  :root{--primary:#405189;--green:#0ab39c;--blue:#299cdb;--amber:#f7b84b;--red:#f06548;--purple:#6559cc;
+    --bg:#f3f3f9;--ink:#212529;--muted:#878a99;--border:#e9ebec;--radius:.6rem;
+    --font:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;}
+  *{box-sizing:border-box} html,body{margin:0;padding:0}
+  body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.55}
+  .wrap{max-width:1080px;margin:0 auto;padding:1.5rem 1.3rem 4rem}
+  .top{background:linear-gradient(100deg,#405189,#4a5c9c);color:#fff;border-radius:.8rem;padding:1.4rem 1.6rem;margin-bottom:1.4rem;box-shadow:0 6px 24px rgba(64,81,137,.25)}
+  .top h1{margin:0;font-size:1.5rem} .top p{margin:.4rem 0 0;color:#cfd6ee;font-size:.92rem}
+  .top .tag{display:inline-block;margin-top:.7rem;background:rgba(255,255,255,.16);padding:.2rem .6rem;border-radius:20px;font-size:.72rem;font-weight:600}
+  h2{font-size:1.12rem;margin:1.8rem 0 .7rem;display:flex;align-items:center;gap:.5rem}
+  h2 .n{width:26px;height:26px;border-radius:7px;background:var(--primary);color:#fff;display:inline-grid;place-items:center;font-size:.82rem;font-weight:700}
+  .card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.2rem;box-shadow:0 1px 2px rgba(56,65,74,.08)}
+  p.lead{color:#4a5160}
+  .badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.72rem;font-weight:700;padding:.18rem .55rem;border-radius:20px}
+  .b-grey{background:#eef0f3;color:#74808f}.b-amber{background:#fdf3e0;color:#cf9430}.b-blue{background:#dff0fb;color:#2589c2}
+  .b-green{background:#d9f4ef;color:#0a9c89}.b-red{background:#fde4df;color:#d8513c}.b-purple{background:#e6e3f7;color:#5346b8}
+  .star{color:var(--amber)}
+
+  .sources{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.4rem}
+  .scard{flex:1;min-width:200px;border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:.55rem;padding:.6rem .8rem;font-size:.82rem}
+  .scard.rfq{border-left-color:var(--purple)}.scard.disti{border-left-color:var(--green)}
+  .scard b{display:block;margin-bottom:.15rem}
+  .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:.5rem}
+  .fstep{flex:1;min-width:120px;background:#fff;border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:.55rem;padding:.55rem .65rem}
+  .fstep .s{font-size:.62rem;color:var(--muted);font-weight:700;text-transform:uppercase}
+  .fstep .t{font-weight:700;font-size:.82rem;margin-top:.15rem}
+  .fstep .d{font-size:.72rem;color:#6b7280;margin-top:.2rem}
+  .fstep.ok{border-left-color:var(--green)}
+  .arrow{align-self:center;color:#b6bcc7;font-weight:700;font-size:1.05rem}
+
+  table{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:.3rem}
+  th{text-align:left;background:#f8f9fb;color:#6c7383;font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.3px;padding:.5rem .7rem;border-bottom:1px solid var(--border)}
+  td{padding:.5rem .7rem;border-bottom:1px solid var(--border);vertical-align:top}
+  code{background:#eef0f4;border-radius:4px;padding:.05rem .35rem;font-size:.82rem;font-family:ui-monospace,Consolas,monospace}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .two h3{margin:.1rem 0 .5rem;font-size:.95rem}
+  ul.clean{margin:.2rem 0;padding-left:1.1rem}.ul-tight li{margin:.45rem 0}
+  .item{margin:.55rem 0;padding-bottom:.55rem;border-bottom:1px dashed var(--border)}.item:last-child{border-bottom:none}
+  .item .h{font-weight:600}
+  .sev{font-size:.64rem;font-weight:700;padding:.08rem .4rem;border-radius:4px;margin-left:.4rem}
+  .sev.cao{background:#fde4df;color:#c0392b}.sev.tb{background:#fdf3e0;color:#cf9430}.sev.thap{background:#eef0f3;color:#74808f}
+  .arrow-in{color:var(--green);font-weight:700}
+  .done{color:#0a9c89;font-weight:700}.todo{color:#cf9430;font-weight:700}
+  @media(max-width:720px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Supplier Pricing — Phân tích &amp; Luồng nghiệp vụ</h1>
+    <p>Tài liệu trực quan theo dõi module Giá nhà cung cấp: nguồn giá, so sánh, NCC ưu tiên, mô hình dữ liệu, điểm tốt &amp; cần cải thiện.</p>
+    <span class="tag">IPS ERP · Purchase Suite · bản phân tích lần 1</span>
+  </div>
+
+  <h2><span class="n">1</span> Mục đích &amp; vai trò</h2>
+  <div class="card">
+    <p class="lead" style="margin-top:0"><b>Supplier Pricing</b> là <b>kho dữ liệu giá nhà cung cấp</b> hợp nhất — giúp người mua chọn NCC tốt nhất và cấp giá cho PR/PO.</p>
+    <p class="lead" style="margin-bottom:0">Hệ thống cũ tách rời: báo giá thủ công (return-want-to-buy) <b>và</b> feed tự động <b>DistiPricing</b>, không có so sánh/lịch sử/NCC ưu tiên thống nhất. Bản mới gom chung và <b>so sánh trực tiếp trên dữ liệu thật</b> (gồm báo giá RFQ chuyển sang từ PR).</p>
+    <div class="sources" style="margin-top:.8rem">
+      <div class="scard rfq"><b>RFQ từ PR</b> Báo giá nhập ở Purchase Request tự lưu sang đây (source = RFQ).</div>
+      <div class="scard"><b>Manual</b> Người mua nhập tay báo giá NCC.</div>
+      <div class="scard disti"><b>Disti feed</b> Đồng bộ tự động 12h (SKU, giá, RRP, quy đổi USD).</div>
+    </div>
+  </div>
+
+  <h2><span class="n">2</span> Luồng giá &amp; ra quyết định</h2>
+  <div class="card">
+    <div class="flow">
+      <div class="fstep"><div class="s">Nguồn</div><div class="t">RFQ / Manual / Disti</div><div class="d">Thu thập báo giá</div></div>
+      <div class="arrow">→</div>
+      <div class="fstep"><div class="s">Gom</div><div class="t">Theo model</div><div class="d">Mọi NCC cho 1 model</div></div>
+      <div class="arrow">→</div>
+      <div class="fstep"><div class="s">So sánh</div><div class="t">Giá + lead + score</div><div class="d">Best price + savings</div></div>
+      <div class="arrow">→</div>
+      <div class="fstep ok"><div class="s">Chọn</div><div class="t">NCC ưu tiên ★</div><div class="d">Cấp giá cho PR/PO</div></div>
+    </div>
+    <p style="margin:.9rem 0 0;font-size:.84rem;color:#6b7280"><b>NCC ưu tiên</b> (★) được dùng làm mặc định khi tạo PO từ PR; báo giá có hiệu lực &amp; lịch sử để truy vết.</p>
+  </div>
+
+  <h2><span class="n">3</span> Mô hình dữ liệu (các field thật)</h2>
+  <div class="card" style="padding:0">
+    <table>
+      <thead><tr><th>Field</th><th>Kiểu</th><th>Mô tả</th></tr></thead>
+      <tbody>
+        <tr><td><code>wtbNo</code></td><td>string</td><td>Mã dòng báo giá, ví dụ <code>WTB-02200</code></td></tr>
+        <tr><td><code>model</code> · <code>brand</code></td><td>string</td><td>Product code &amp; thương hiệu</td></tr>
+        <tr><td><code>partner</code></td><td>ref</td><td>Nhà cung cấp báo giá</td></tr>
+        <tr><td><code>price</code> · <code>currency</code></td><td>number</td><td>Đơn giá &amp; tiền tệ</td></tr>
+        <tr><td><code>requiredQty</code> · <code>availableQty</code></td><td>number</td><td>SL cần / SL có</td></tr>
+        <tr><td><code>condition</code></td><td>enum</td><td>NIB/NOB/REF/USE…</td></tr>
+        <tr><td><code>leadTime</code></td><td>enum</td><td>Thời gian giao</td></tr>
+        <tr><td><code>includeShipping</code> · <code>shippingFee</code></td><td>bool/number</td><td><b>(mới trong form)</b> Phí ship</td></tr>
+        <tr><td><code>source</code></td><td>enum</td><td><b>(mới trong form)</b> RFQ / Manual / Disti feed / UNEDA / BrokerBin</td></tr>
+        <tr><td><code>preferred</code></td><td>bool</td><td><b>(mới)</b> NCC ưu tiên cho model (★)</td></tr>
+        <tr><td><code>expectedDate</code> · <code>dateReturn</code></td><td>date</td><td>Ngày dự kiến / hết hiệu lực</td></tr>
+        <tr><td><code>status</code></td><td>enum</td><td>Draft / Done / Expired</td></tr>
+        <tr><td><code>pricingByModel</code></td><td>view</td><td>Disti feed (USD) + lịch sử giá theo model</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2><span class="n">4</span> Đã làm tốt &amp; Cần cải thiện</h2>
+  <div class="two">
+    <div class="card">
+      <h3 style="color:#0a9c89">✓ Đã làm tốt</h3>
+      <ul class="clean ul-tight">
+        <li>Danh sách báo giá đúng cột thật (model, WTB no, NCC, giá, qty, lead, hiệu lực…).</li>
+        <li>Bộ lọc đầy đủ + offcanvas nâng cao (warehouse, lead, khoảng giá/qty/ngày).</li>
+        <li>Drawer theo model: <b>Comparison · Disti Feed · Price History</b>.</li>
+        <li>Báo giá RFQ từ PR <b>tự chảy sang</b> (source = RFQ).</li>
+        <li>Add/Edit/Delete báo giá hoạt động.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="color:#c0563c">✗ Cần cải thiện</h3>
+      <div class="item"><div class="h">So sánh trước đây dùng dữ liệu cứng <span class="sev cao">Cao</span></div>
+        <div>Comparison lấy từ danh sách curated, báo giá RFQ mới không hiện. <span class="arrow-in">→ Đã sửa:</span> dựng <b>so sánh trực tiếp từ dữ liệu thật</b> (mọi NCC của model).</div></div>
+      <div class="item"><div class="h">NCC ưu tiên không lưu &amp; không lọc được <span class="sev cao">Cao</span></div>
+        <div><span class="arrow-in">→ Đã thêm:</span> <b>preferred</b> lưu trên dòng, hiện ★ ở danh sách + bộ lọc <b>Preferred only</b>; "Set preferred" ghi vào dữ liệu.</div></div>
+      <div class="item"><div class="h">Chưa thấy giá tốt nhất &amp; tiết kiệm <span class="sev tb">TB</span></div>
+        <div><span class="arrow-in">→ Đã thêm:</span> thẻ tổng kết (số NCC, best price, max savings, NCC ưu tiên) + cột Save từng dòng.</div></div>
+      <div class="item"><div class="h">Form nhỏ, thiếu phí ship/nguồn <span class="sev tb">TB</span></div>
+        <div><span class="arrow-in">→ Đã sửa:</span> form ~95% màn hình + field Shipping fee &amp; Source.</div></div>
+      <div class="item"><div class="h">Hiệu lực &amp; cảnh báo hết hạn <span class="sev thap">Thấp</span></div>
+        <div>Để dành: tự đánh dấu Expired theo ngày; cảnh báo báo giá sắp hết hạn.</div></div>
+      <div class="item"><div class="h">Disti feed thật &amp; quy đổi tỉ giá <span class="sev thap">Thấp</span></div>
+        <div>Để dành: kết nối feed thật + tỉ giá USD động cho mọi model.</div></div>
+    </div>
+  </div>
+
+  <h2><span class="n">5</span> Khuyến nghị UI/UX</h2>
+  <div class="card">
+    <ul class="clean ul-tight">
+      <li><b>So sánh theo model</b> trực tiếp từ dữ liệu thật: best price tô xanh, cột tiết kiệm, ★ NCC ưu tiên.</li>
+      <li><b>Đặt NCC ưu tiên</b> 1 chạm → dùng làm mặc định khi tạo PO từ PR.</li>
+      <li>Gộp 3 nguồn (RFQ / Manual / Disti) nhưng phân biệt bằng <b>source</b>.</li>
+      <li>Form lớn dễ nhập; cảnh báo hiệu lực bằng badge màu (giai đoạn sau).</li>
+    </ul>
+  </div>
+
+  <h2><span class="n">6</span> Roadmap</h2>
+  <div class="card">
+    <ul class="clean">
+      <li><span class="done">Đã làm (bản này):</span> comparison từ dữ liệu thật · preferred lưu + lọc + ★ · best price/savings · form lớn + Shipping fee/Source · trang phân tích này.</li>
+      <li><span class="todo">Sẽ làm:</span> tự Expired theo ngày + cảnh báo sắp hết hạn · Disti feed thật + tỉ giá động · version history đầy đủ · liên kết Partner Portal (NCC tự cập nhật giá).</li>
+    </ul>
+    <p style="margin:.8rem 0 0;font-size:.82rem;color:#6b7280">Mở từ nút <b>"ℹ Analysis &amp; flow"</b> trên trang Supplier Pricing.</p>
+  </div>
+</div>
+</body>
+</html>

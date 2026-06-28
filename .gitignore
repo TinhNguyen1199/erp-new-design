@@ -1,0 +1,47 @@
+# ───── Secrets / credentials (KHÔNG commit) ─────
+# Env files
+.env
+.env.*
+*.env
+!.env.example
+!*.env.example
+
+# Khóa / chứng chỉ / credential
+*.pem
+*.key
+*.p12
+*.pfx
+*.cer
+*.crt
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+*.ppk
+credentials
+credentials.*
+*credentials*.json
+secrets.json
+secret.json
+*secret*.json
+.npmrc
+.netrc
+auth.json
+service-account*.json
+gha-creds-*.json
+
+# ───── Dependencies / build ─────
+node_modules/
+dist/
+build/
+coverage/
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# ───── OS / editor ─────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

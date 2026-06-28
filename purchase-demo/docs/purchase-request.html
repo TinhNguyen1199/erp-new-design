@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Purchase Request (PR) — Phân tích &amp; Luồng | IPS ERP</title>
+<style>
+  :root{--primary:#405189;--green:#0ab39c;--blue:#299cdb;--amber:#f7b84b;--red:#f06548;--purple:#6559cc;
+    --bg:#f3f3f9;--ink:#212529;--muted:#878a99;--border:#e9ebec;--radius:.6rem;
+    --font:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;}
+  *{box-sizing:border-box} html,body{margin:0;padding:0}
+  body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.55}
+  .wrap{max-width:1080px;margin:0 auto;padding:1.5rem 1.3rem 4rem}
+  .top{background:linear-gradient(100deg,#405189,#4a5c9c);color:#fff;border-radius:.8rem;padding:1.4rem 1.6rem;margin-bottom:1.4rem;box-shadow:0 6px 24px rgba(64,81,137,.25)}
+  .top h1{margin:0;font-size:1.5rem} .top p{margin:.4rem 0 0;color:#cfd6ee;font-size:.92rem}
+  .top .tag{display:inline-block;margin-top:.7rem;background:rgba(255,255,255,.16);padding:.2rem .6rem;border-radius:20px;font-size:.72rem;font-weight:600}
+  h2{font-size:1.12rem;margin:1.8rem 0 .7rem;display:flex;align-items:center;gap:.5rem}
+  h2 .n{width:26px;height:26px;border-radius:7px;background:var(--primary);color:#fff;display:inline-grid;place-items:center;font-size:.82rem;font-weight:700}
+  .card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.2rem;box-shadow:0 1px 2px rgba(56,65,74,.08)}
+  p.lead{color:#4a5160}
+  .badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.72rem;font-weight:700;padding:.18rem .55rem;border-radius:20px}
+  .b-grey{background:#eef0f3;color:#74808f}.b-amber{background:#fdf3e0;color:#cf9430}.b-blue{background:#dff0fb;color:#2589c2}
+  .b-green{background:#d9f4ef;color:#0a9c89}.b-red{background:#fde4df;color:#d8513c}.b-purple{background:#e6e3f7;color:#5346b8}
+
+  /* flow */
+  .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:.55rem}
+  .fstep{flex:1;min-width:118px;background:#fff;border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:.55rem;padding:.6rem .7rem;position:relative}
+  .fstep .s{font-size:.66rem;color:var(--muted);font-weight:700;text-transform:uppercase}
+  .fstep .t{font-weight:700;font-size:.84rem;margin-top:.15rem}
+  .fstep .d{font-size:.74rem;color:#6b7280;margin-top:.2rem}
+  .fstep.draft{border-left-color:#9aa1ad}.fstep.sub{border-left-color:var(--amber)}.fstep.rfq{border-left-color:var(--blue)}
+  .fstep.appr{border-left-color:var(--purple)}.fstep.ok{border-left-color:var(--green)}
+  .arrow{align-self:center;color:#b6bcc7;font-weight:700;font-size:1.1rem}
+  .branch{display:flex;gap:.6rem;margin-top:.7rem;flex-wrap:wrap}
+  .branch .pin{flex:1;min-width:230px;border:1px dashed var(--border);border-radius:.55rem;padding:.6rem .8rem;font-size:.82rem;background:#fcfcfe}
+  .branch .pin.red{border-color:#f3c6bd;background:#fff6f4}
+  .branch .pin.green{border-color:#bfe9df;background:#f1fbf8}
+
+  table{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:.3rem}
+  th{text-align:left;background:#f8f9fb;color:#6c7383;font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.3px;padding:.5rem .7rem;border-bottom:1px solid var(--border)}
+  td{padding:.5rem .7rem;border-bottom:1px solid var(--border);vertical-align:top}
+  code{background:#eef0f4;border-radius:4px;padding:.05rem .35rem;font-size:.82rem;font-family:ui-monospace,Consolas,monospace}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .two h3{margin:.1rem 0 .5rem;font-size:.95rem}
+  ul.clean{margin:.2rem 0;padding-left:1.1rem}.ul-tight li{margin:.45rem 0}
+  .item{margin:.55rem 0;padding-bottom:.55rem;border-bottom:1px dashed var(--border)}
+  .item:last-child{border-bottom:none}
+  .item .h{font-weight:600}
+  .sev{font-size:.64rem;font-weight:700;padding:.08rem .4rem;border-radius:4px;margin-left:.4rem}
+  .sev.cao{background:#fde4df;color:#c0392b}.sev.tb{background:#fdf3e0;color:#cf9430}.sev.thap{background:#eef0f3;color:#74808f}
+  .arrow-in{color:var(--green);font-weight:700}
+  .roadmap li{margin:.4rem 0}
+  .done{color:#0a9c89;font-weight:700}.todo{color:#cf9430;font-weight:700}
+  @media(max-width:720px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Purchase Request (PR) — Phân tích &amp; Luồng nghiệp vụ</h1>
+    <p>Tài liệu trực quan để theo dõi module PR trong demo IPS ERP: mục đích, luồng, mô hình dữ liệu, điểm tốt &amp; điểm cần cải thiện.</p>
+    <span class="tag">IPS ERP · Purchase Suite · bản phân tích lần 1</span>
+  </div>
+
+  <!-- 1. Mục đích -->
+  <h2><span class="n">1</span> Mục đích &amp; vai trò</h2>
+  <div class="card">
+    <p class="lead" style="margin-top:0">
+      <b>Purchase Request (PR)</b> là <b>điểm khởi đầu chuẩn ERP</b> của quy trình mua hàng (Procure-to-Pay).
+      Bộ phận có nhu cầu tạo PR → hệ thống gửi <b>RFQ</b> (yêu cầu báo giá) cho nhiều nhà cung cấp →
+      so sánh báo giá → duyệt theo <b>ma trận giá trị</b> → tự sinh <b>Purchase Order (PO)</b>.
+    </p>
+    <p class="lead" style="margin-bottom:0">
+      Trong hệ thống cũ <b>không có PR</b>: việc mua bắt đầu từ email <b>WTB (Want To Buy)</b> hoặc tạo PO trực tiếp / đồng bộ từ eBay,
+      nên thiếu bước thu thập – so sánh báo giá và thiếu phê duyệt. PR mới <b>thay thế WTB</b> và chuẩn hóa bước này.
+    </p>
+  </div>
+
+  <!-- 2. Flow -->
+  <h2><span class="n">2</span> Luồng nghiệp vụ (flow)</h2>
+  <div class="card">
+    <div class="flow">
+      <div class="fstep draft"><div class="s">Bước 1</div><div class="t">Tạo PR</div><div class="d">Người yêu cầu nhập dòng hàng <span class="badge b-grey">Draft</span></div></div>
+      <div class="arrow">→</div>
+      <div class="fstep sub"><div class="s">Bước 2</div><div class="t">Gửi duyệt</div><div class="d">Định tuyến theo giá trị <span class="badge b-amber">Submitted</span></div></div>
+      <div class="arrow">→</div>
+      <div class="fstep rfq"><div class="s">Bước 3</div><div class="t">RFQ ≥ 3 NCC</div><div class="d">Gửi yêu cầu báo giá</div></div>
+      <div class="arrow">→</div>
+      <div class="fstep rfq"><div class="s">Bước 4</div><div class="t">Thu thập báo giá</div><div class="d">Nhập giá, lead time, terms</div></div>
+      <div class="arrow">→</div>
+      <div class="fstep appr"><div class="s">Bước 5</div><div class="t">So sánh &amp; duyệt</div><div class="d">Chọn NCC + ma trận duyệt</div></div>
+      <div class="arrow">→</div>
+      <div class="fstep ok"><div class="s">Bước 6</div><div class="t">Convert → PO</div><div class="d"><span class="badge b-green">Approved</span> → tạo PO</div></div>
+    </div>
+    <div class="branch">
+      <div class="pin red"><b>Nhánh từ chối:</b> tại bước duyệt, người duyệt có thể <span class="badge b-red">Rejected</span> kèm <b>lý do</b>; PR quay lại để chỉnh sửa &amp; gửi lại.</div>
+      <div class="pin green"><b>Tự động hóa:</b> mọi báo giá nhập ở bước 4 được <b>tự lưu vào Supplier Pricing</b> (kèm hiệu lực &amp; lịch sử); báo giá <b>Recommend</b> sẽ pre-fill PO khi duyệt.</div>
+    </div>
+    <p style="margin:.9rem 0 0;font-size:.84rem;color:#6b7280">
+      <b>Ma trận phê duyệt theo giá trị:</b>
+      <span class="badge b-blue">≤ A$1,000 · Team Lead</span>
+      <span class="badge b-blue">A$1,001–5,000 · Dept Head</span>
+      <span class="badge b-blue">&gt; A$5,000 · Director</span>
+    </p>
+  </div>
+
+  <!-- 3. Data model -->
+  <h2><span class="n">3</span> Mô hình dữ liệu — Demo ↔ Field thật (BE)</h2>
+  <div class="card">
+    <p class="lead" style="margin-top:0">
+      <b>PR là module MỚI</b> — legacy <b>không có</b> collection Purchase Request. Dữ liệu thật gần nhất là
+      <code>WtbQuote</code> + <code>WtbQuoteDetail</code> (header + dòng hàng) và <code>WtbQuoteResultDetail</code> (báo giá NCC).
+      Bảng dưới ánh xạ field demo sang field thật. <span class="badge b-green">THẬT</span> = có trong BE/FE ·
+      <span class="badge b-blue">KHÁC TÊN</span> = có thật nhưng tên khác · <span class="badge b-amber">MỚI</span> = đề xuất theo <code>ERP_DESIGN.md</code>, chưa có ở BE.
+    </p>
+  </div>
+  <div class="card" style="padding:0;margin-top:.7rem">
+    <table>
+      <thead><tr><th>Field (demo)</th><th>Loại</th><th>Field thật (BE)</th><th>Mô tả</th></tr></thead>
+      <tbody>
+        <tr><td><code>no</code></td><td><span class="badge b-blue">KHÁC TÊN</span></td><td><code>wtbNum</code></td><td>Demo <code>IPS-PR0000015</code>; thật là <code>wtbNum</code> (không có chuỗi sinh mã PR ở BE)</td></tr>
+        <tr><td><code>status</code></td><td><span class="badge b-amber">MỚI</span></td><td><code>WtbQuote.status</code></td><td>Vòng đời duyệt (Draft→Submitted→Approved/Rejected→Converted) là MỚI; thật chỉ có <code>draft·done·expired·deleted</code></td></tr>
+        <tr><td><code>requester</code></td><td><span class="badge b-blue">KHÁC TÊN</span></td><td><code>createdById</code> →User</td><td>Demo lưu tên; thật là ref User</td></tr>
+        <tr><td><code>warehouse</code></td><td><span class="badge b-blue">KHÁC TÊN</span></td><td><code>orgWHId</code> →Org</td><td>Demo lưu code AU/US/VN; thật lưu ObjectID kho</td></tr>
+        <tr><td><code>currency</code></td><td><span class="badge b-green">THẬT</span></td><td><code>currency</code></td><td>Tiền tệ</td></tr>
+        <tr><td><code>neededBy</code></td><td><span class="badge b-blue">KHÁC TÊN</span></td><td><code>expectedDate</code> / <code>estimatedDate</code></td><td>Ngày cần hàng</td></tr>
+        <tr><td><code>lines[]</code></td><td><span class="badge b-green">THẬT</span></td><td><code>WtbQuoteDetail[]</code></td><td>Demo <code>productModelId,desc,qty,condition,estUnit</code> ↔ thật <code>productModelCode, condition, total(qty)</code>. <b>Lưu ý:</b> demo nhét CODE vào <code>productModelId</code> (thật: <code>productModelId</code>=ObjectID, <code>productModelCode</code>=string)</td></tr>
+        <tr><td><code>quotes[]</code></td><td><span class="badge b-green">THẬT</span></td><td><code>WtbQuoteResultDetail[]</code></td><td>Demo <code>partner,unit,leadTime</code> ↔ thật <code>partnerId, price, shippingTime(Dictionary), qty, currency, shippingIncluded, source[], seller</code></td></tr>
+        <tr><td><code>quotes[].terms·scorecard·recommended</code></td><td><span class="badge b-amber">MỚI</span></td><td>—</td><td>Điều khoản TT, điểm NCC, cờ chọn báo giá: chưa có ở báo giá WTB</td></tr>
+        <tr><td><code>rfq</code> <code>{sentTo,received}</code></td><td><span class="badge b-amber">MỚI</span></td><td>—</td><td>Theo dõi RFQ gửi/nhận: MỚI</td></tr>
+        <tr><td><code>priority</code> · <code>dept</code> · <code>title</code> · <code>justification</code></td><td><span class="badge b-amber">MỚI</span></td><td>—</td><td>Trường nghiệp vụ thêm theo <code>ERP_DESIGN.md</code> (legacy WTB không có)</td></tr>
+        <tr><td><code>estValue</code></td><td><span class="badge b-amber">MỚI</span></td><td>— (suy ra)</td><td>Tự tính từ dòng hàng</td></tr>
+        <tr><td><code>poNo</code> · <code>approval</code></td><td><span class="badge b-amber">MỚI</span></td><td>—</td><td>Link PR→PO &amp; trạng thái phê duyệt: MỚI</td></tr>
+        <tr><td><code>activity[]</code></td><td><span class="badge b-blue">KHÁC TÊN</span></td><td><code>QuoteHistory</code>/log</td><td>Audit trail (BE ghi log riêng, không nhúng)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="margin:.5rem .2rem 0;font-size:.8rem;color:#6b7280">API thật khi nối: <code>/api/wtbquote/*</code> (header) &amp; <code>/api/wtbquote-result/*</code> (báo giá). Chi tiết: <code>docs/PR-PO-DATA-NOTES.md</code>.</p>
+
+  <!-- 4. Đánh giá -->
+  <h2><span class="n">4</span> Đã làm tốt &amp; Cần cải thiện</h2>
+  <div class="two">
+    <div class="card">
+      <h3 style="color:#0a9c89">✓ Đã làm tốt</h3>
+      <ul class="clean ul-tight">
+        <li>Danh sách PR có <b>lọc / sắp xếp / phân trang</b> hoạt động thật.</li>
+        <li>Drawer chi tiết nhiều tab: Details · Line items · RFQ &amp; Quotes · <b>Approval</b> · Activity.</li>
+        <li><b>So sánh báo giá</b> nhiều NCC, đánh dấu "Recommended", chấm điểm scorecard.</li>
+        <li>Luồng <b>Submit → Approve → Convert to PO</b> tạo PO thật từ báo giá đã chọn.</li>
+        <li>Dùng <b>đúng field/enum</b> theo nghiệp vụ (priority, condition, currency…).</li>
+        <li><b>Nhật ký hoạt động</b> cho mỗi PR.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="color:#c0563c">✗ Cần cải thiện</h3>
+      <div class="item"><div class="h">Form Add/Edit quá nhỏ <span class="sev cao">Cao</span></div>
+        <div>Trước đây modal 720px, khó thao tác. <span class="arrow-in">→ Đã sửa: modal ~95% màn hình, chia tab, input lớn hơn.</span></div></div>
+      <div class="item"><div class="h">Không nhập được báo giá trong form <span class="sev cao">Cao</span></div>
+        <div>Trước chỉ xem ở drawer. <span class="arrow-in">→ Đã thêm tab "RFQ &amp; Quotes" nhập trực tiếp + tick Recommend.</span></div></div>
+      <div class="item"><div class="h">"Auto-save vào Supplier Pricing" chưa nối <span class="sev cao">Cao</span></div>
+        <div>Trước chỉ là ghi chú. <span class="arrow-in">→ Đã nối: lưu báo giá sang Supplier Pricing (source = RFQ).</span></div></div>
+      <div class="item"><div class="h">Thiếu ma trận phê duyệt <span class="sev tb">TB</span></div>
+        <div><span class="arrow-in">→ Đã thêm</span> stepper ma trận duyệt theo giá trị (Team Lead / Dept Head / Director) ở cả drawer &amp; form.</div></div>
+      <div class="item"><div class="h">Thiếu field ERP &amp; từ chối có lý do <span class="sev tb">TB</span></div>
+        <div><span class="arrow-in">→ Đã thêm</span> Needed-by, Currency, Justification; Reject yêu cầu nhập lý do.</div></div>
+      <div class="item"><div class="h">RFQ chưa theo từng NCC <span class="sev thap">Thấp</span></div>
+        <div>Để dành: theo dõi gửi/nhận báo giá theo từng nhà cung cấp, hạn báo giá.</div></div>
+      <div class="item"><div class="h">Đính kèm &amp; budget/cost-center <span class="sev thap">Thấp</span></div>
+        <div>Để dành: tải file đính kèm, mã ngân sách / trung tâm chi phí, hạn mức.</div></div>
+    </div>
+  </div>
+
+  <!-- 5. UI/UX -->
+  <h2><span class="n">5</span> Khuyến nghị UI/UX</h2>
+  <div class="card">
+    <ul class="clean ul-tight">
+      <li><b>Form lớn, chia tab</b> (Details / Line items / RFQ &amp; Quotes / Approval) — giảm cuộn, gom nhóm rõ ràng.</li>
+      <li><b>Nhập báo giá dạng lưới</b> ngay trong form, có nút Recommend; tự gợi ý NCC giá tốt nhất.</li>
+      <li><b>Ma trận duyệt trực quan</b> tô sáng cấp duyệt theo giá trị hiện tại.</li>
+      <li>Trạng thái dùng <b>badge màu</b> nhất quán; nút hành động đổi theo trạng thái.</li>
+      <li>Dùng <b>drawer phải</b> để xem nhanh, <b>modal lớn</b> để nhập liệu.</li>
+    </ul>
+  </div>
+
+  <!-- 6. Roadmap -->
+  <h2><span class="n">6</span> Roadmap</h2>
+  <div class="card">
+    <ul class="clean roadmap">
+      <li><span class="done">Đã làm (bản này):</span> form lớn chia tab · nhập báo giá → auto-save Supplier Pricing · ma trận duyệt · Needed-by/Currency/Justification · Reject kèm lý do · trang phân tích này.</li>
+      <li><span class="todo">Sẽ làm:</span> theo dõi RFQ theo từng NCC + hạn báo giá · đính kèm file · budget/cost-center · vendor scorecard tự động · liên kết Partner Portal (NCC tự báo giá).</li>
+    </ul>
+    <p style="margin:.8rem 0 0;font-size:.82rem;color:#6b7280">Tài liệu cập nhật theo từng vòng cải tiến. Mở từ nút <b>"ℹ Analysis &amp; flow"</b> trên trang Purchase Requests.</p>
+  </div>
+</div>
+</body>
+</html>
